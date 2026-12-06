@@ -130,6 +130,12 @@ namespace FreePackages {
 
 				return EResult.Timeout;
 			}
+
+			if (response.Result == EResult.AlreadyOwned) {
+				Bot.ArchiLogger.LogGenericDebug(String.Format(ArchiSteamFarm.Localization.Strings.BotAddLicense, String.Format("app/{0}", appID), EResult.AlreadyOwned));
+
+				return EResult.AlreadyOwned;
+			}
 			
 			if (response.Result != EResult.OK) {
 				Bot.ArchiLogger.LogGenericDebug(String.Format(ArchiSteamFarm.Localization.Strings.BotAddLicense, String.Format("app/{0}", appID), response.Result));
@@ -178,6 +184,12 @@ namespace FreePackages {
 				Bot.ArchiLogger.LogGenericException(e);
 
 				return EResult.Invalid;
+			}
+
+			if (result == EResult.AlreadyOwned) {
+				Bot.ArchiLogger.LogGenericDebug(String.Format(ArchiSteamFarm.Localization.Strings.BotAddLicense, String.Format("sub/{0}", subID), EResult.AlreadyOwned));
+
+				return EResult.AlreadyOwned;
 			}
 
 			if (result == EResult.OK) {
