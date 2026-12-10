@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Composition;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using ArchiSteamFarm.Core;
 using ArchiSteamFarm.Steam;
 using ArchiSteamFarm.Plugins.Interfaces;
@@ -12,7 +13,7 @@ using ArchiSteamFarm.Helpers.Json;
 
 namespace FreePackages {
 	[Export(typeof(IPlugin))]
-	public sealed class FreePackages : IASF, IBotModules, ISteamPICSChanges, IBotSteamClient, IBotConnection, IBotCommand, IGitHubPluginUpdates {
+	public sealed class FreePackages : IASF, IBotModules, ISteamPICSChanges, IBotSteamClient, IBotConnection, IBotCommand, IGitHubPluginUpdates, IWebServiceProvider {
 		public string Name => nameof(FreePackages);
 		public string RepositoryName => "Citrinate/FreePackages";
 		public Version Version => typeof(FreePackages).Assembly.GetName().Version ?? new Version("0");
@@ -23,6 +24,12 @@ namespace FreePackages {
 
 			return Task.CompletedTask;
 		}
+
+		public void OnConfiguringServices(Microsoft.Extensions.DependencyInjection.IServiceCollection services) {
+			services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options => options.JsonSerializerOptions.Converters.Insert(0, new KeyValueConverter()));
+		}
+
+		public void OnConfiguringEndpoints(Microsoft.AspNetCore.Builder.IApplicationBuilder app) { }
 
 		public async Task<string?> OnBotCommand(Bot bot, EBotUserAccess access, string message, string[] args, ulong steamID = 0, CancellationToken cancellationToken = default) {
 			return await Commands.Response(bot, access, steamID, message, args).ConfigureAwait(false);
